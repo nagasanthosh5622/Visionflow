@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f172a">
+<title>Dashboard | OrderLens</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="logo" style="margin-bottom:12px">Order<span>Lens</span></div>
+    <button class="nav-b on" data-p="scan">Scanner</button>
+    <button class="nav-b" data-p="chart">Chart &amp; Order Flow</button>
+    <button class="nav-b" data-p="ai">AI Analyst</button>
+    <button class="nav-b" data-p="risk">Risk Planner</button>
+    <button class="nav-b" data-p="plans">Saved Plans</button>
+    <div class="user"><span id="who"></span><br><a href="#" id="logout">Log out</a></div>
+  </aside>
+  <main class="main">
+    <p class="note">Demo data is simulated. Connect a licensed market-data feed for live prices. Not investment advice.</p>
+
+    <section class="panel on" id="p-scan">
+      <h2>Scanner</h2>
+      <div class="row">
+        <div><label>Min volume x (vs 20d avg)</label><input id="f-vol" type="number" step="0.1" value="0"></div>
+        <div><label>Min delivery %</label><input id="f-del" type="number" value="0"></div>
+        <div><label>Delta</label><select id="f-delta"><option value="">Any</option><option value="pos">Positive</option><option value="neg">Negative</option></select></div>
+        <div><label>CVD trend (10d)</label><select id="f-cvd"><option value="">Any</option><option value="up">Rising</option></select></div>
+        <div><label>Near 52w high (≥ %)</label><input id="f-hi" type="number" value="0"></div>
+      </div>
+      <div class="scroll"><table id="scan-t"></table></div>
+    </section>
+
+    <section class="panel" id="p-chart">
+      <h2>Chart &amp; Order Flow — <span id="c-sym"></span></h2>
+      <canvas id="chart" height="320"></canvas>
+      <canvas id="cvd" height="120"></canvas>
+      <p class="note">Top: candles with per-candle delta labels. Bottom: cumulative volume delta (CVD).</p>
+    </section>
+
+    <section class="panel" id="p-ai">
+      <h2>AI Analyst (Gemini)</h2>
+      <div class="row">
+        <div><label>Symbol</label><select id="ai-sym"></select></div>
+        <div style="flex:3"><label>Question (optional)</label><input id="ai-q" placeholder="e.g. Is this a breakout or a trap?"></div>
+        <div style="flex:0"><button class="btn" id="ai-go">Analyze</button></div>
+      </div>
+      <div class="ai-out" id="ai-out">Pick a symbol and press Analyze.</div>
+      <p class="note">AI output is educational commentary, not a recommendation.</p>
+    </section>
+
+    <section class="panel" id="p-risk">
+      <h2>Risk Planner</h2>
+      <div class="row">
+        <div><label>Capital (₹)</label><input id="r-cap" type="number" value="500000"></div>
+        <div><label>Risk per trade (%)</label><input id="r-pct" type="number" step="0.1" value="1"></div>
+        <div><label>Entry</label><input id="r-en" type="number" step="0.05"></div>
+        <div><label>Stop-loss</label><input id="r-sl" type="number" step="0.05"></div>
+        <div><label>Target</label><input id="r-tg" type="number" step="0.05"></div>
+      </div>
+      <button class="btn" id="r-calc">Calculate</button>
+      <button class="btn ghost" id="r-save">Save plan</button>
+      <div class="result" id="r-out"></div>
+    </section>
+
+    <section class="panel" id="p-plans">
+      <h2>Saved Plans</h2>
+      <div class="scroll"><table id="plans-t"></table></div>
+    </section>
+  </main>
+</div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

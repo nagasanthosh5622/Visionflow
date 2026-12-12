@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f172a">
+<title>Log In or Create a Free Account | OrderLens</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth">
+    <a href="index.html" class="logo">Order<span>Lens</span></a>
+    <div class="tabs">
+      <button id="tab-login" class="on" type="button">Log in</button>
+      <button id="tab-signup" type="button">Sign up</button>
+    </div>
+    <form id="form" novalidate>
+      <div id="name-wrap" style="display:none"><label for="name">Name</label><input id="name" autocomplete="name"></div>
+      <label for="email">Email</label><input id="email" type="email" autocomplete="email" required>
+      <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" minlength="6" required>
+      <button class="btn" id="submit" type="submit">Log in</button>
+    </form>
+    <div class="divider">or</div>
+    <button class="btn ghost" id="google" type="button" style="width:100%">Continue with Google</button>
+    <p class="note" style="text-align:center;margin-top:12px"><a href="#" id="forgot">Forgot password?</a></p>
+    <div class="msg" id="msg" role="alert"></div>
+  </div>
+</div>
+<script type="module">
+import { firebaseConfig } from "./js/firebase-config.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+  updateProfile, GoogleAuthProvider, signInWithPopup, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+const auth = getAuth(initializeApp(firebaseConfig));
+const $ = (id) => document.getElementById(id);
+let mode = new URLSearchParams(location.search).get("tab") === "signup" ? "signup" : "login";
+
+function setMode(m) {
+  mode = m;
+  $("tab-login").classList.toggle("on", m === "login");
+  $("tab-signup").classList.toggle("on", m === "signup");
+  $("name-wrap").style.display = m === "signup" ? "block" : "none";
+  $("submit").textContent = m === "signup" ? "Create free account" : "Log in";
+  $("pw").autocomplete = m === "signup" ? "new-password" : "current-password";
+  $("msg").textContent = "";
+}
+const say = (t, ok) => { $("msg").textContent = t; $("msg").className = "msg" + (ok ? " ok" : ""); };
+const nice = (e) => ({
+  "auth/invalid-credential": "Wrong email or password.", "auth/email-already-in-use": "That email is already registered.",
+  "auth/weak-password": "Password must be at least 6 characters.", "auth/invalid-email": "Enter a valid email.",
+  "auth/too-many-requests": "Too many attempts. Try again later.", "auth/popup-closed-by-user": "Google sign-in cancelled.",
+}[e.code] || e.message);
+
+$("tab-login").onclick = () => setMode("login");
+$("tab-signup").onclick = () => setMode("signup");
+setMode(mode);
+
+$("form").onsubmit = async (ev) => {
+  ev.preventDefault();
+  const email = $("email").value.trim(), pw = $("pw").value;
+  if (!email || pw.length < 6) return say("Enter your email and a password (6+ characters).");
+  $("submit").disabled = true;
+  try {
+    if (mode === "signup") {
+      const cred = await createUserWithEmailAndPassword(auth, email, pw);
+      if ($("name").value.trim()) await updateProfile(cred.user, { displayName: $("name").value.trim() });
+    } else await signInWithEmailAndPassword(auth, email, pw);
+  } catch (e) { say(nice(e)); } finally { $("submit").disabled = false; }
+};
+$("google").onclick = async () => { try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { say(nice(e)); } };
+$("forgot").onclick = async (e) => {
+  e.preventDefault();
+  const email = $("email").value.trim();
+  if (!email) return say("Type your email above first.");
+  try { await sendPasswordResetEmail(auth, email); say("Reset link sent. Check your inbox.", true); } catch (er) { say(nice(er)); }
+};
+onAuthStateChanged(auth, (u) => { if (u) location.replace("app.html"); });
+</script>
+</body>
+</html>

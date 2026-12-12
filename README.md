@@ -104,7 +104,14 @@ Plain ES modules under `public/js/ml/`, no build step. Pane dividers are draggab
 
 **Data: simulated by default.** With no live feed the page runs a seeded tick-replay market (order book, hidden icebergs, block prints) that emits the same tick shape a broker would. The status chip says `SIM` unless a live feed is connected. Daily history and delivery % are also simulated until a real end-of-day source (e.g. NSE bhavcopy) is wired in.
 
-**Live feed.** Enter a WebSocket URL in the Feed tab. It must send JSON ticks `{"sym","t","ltp","vol","bids":[[price,qty,orders],...],"asks":[...]}` (see the header of `public/js/ml/feed.js`). The client has a heartbeat watchdog, exponential back-off with jitter, and falls back to the simulation while the socket is down. A relay that turns Zerodha Kite or Angel One streams into this format is not included here; the Python adapters in the market-lab repo (`lab/kite.py`, `lab/angel.py`) parse those feeds and can feed one.
+**Live feed.** Enter a WebSocket URL in the Feed tab. It must send JSON ticks `{"sym","t","ltp","vol","bids":[[price,qty,orders],...],"asks":[...]}` (see the header of `public/js/ml/feed.js`). The client has a heartbeat watchdog, exponential back-off with jitter, and falls back to the simulation while the socket is down. Your market-lab fork is included as a git submodule at `relay/market-lab` (clone with `git clone --recurse-submodules`, or run `git submodule update --init`). `relay/server.py` runs its Zerodha Kite / Angel One feeds on your own computer and re-broadcasts the ticks on `ws://127.0.0.1:8765`:
+
+```
+pip install -r relay/market-lab/requirements.txt
+cd relay/market-lab && python -m lab.kite_login      # Zerodha: once each trading day (Angel One: set it up in the market-lab page)
+cd ../.. && python relay/server.py --broker kite     # or --broker angel, or --demo to test without a broker
+```
+Then paste `ws://127.0.0.1:8765` into Market Lab > Feed > Connect. The relay binds to localhost only and refuses pages from origins that are not on its allow-list (`--origin https://yourdomain.com` adds one). The broker code was written against the documented packet layouts and tested with built packets, not a live account, so expect to debug on your first live session. Your API keys stay on your computer; they are never sent to Firebase.
 
 **Persistence.** Layouts, indicator presets, saved scanner filters and anchored VWAP / range-profile drawings are stored at `users/{uid}/ml_{layouts,presets,screens,drawings}/{id}`. Deploy the new rules (`firebase deploy --only firestore:rules`) or saving silently falls back to this browser's localStorage (the Layouts drawer says which).
 

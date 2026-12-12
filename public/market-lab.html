@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>Market Lab | OrderLens</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/market-lab.css">
+</head>
+<body class="ml-body-root">
+<header class="ml-top">
+  <a class="logo" href="app.html">Order<span>Lens</span></a>
+  <span class="ml-title">Market Lab</span>
+  <select id="sym" aria-label="Symbol"></select>
+  <div class="seg" id="tf" role="group" aria-label="Timeframe"><button data-v="1">1m</button><button data-v="5" class="on">5m</button><button data-v="15">15m</button><button data-v="D">1D</button></div>
+  <select id="ctype" aria-label="Chart type"><option value="candle">Candles</option><option value="hollow">Hollow candles</option><option value="ha">Heikin-Ashi</option><option value="ohlc">OHLC bars</option><option value="line">Line</option><option value="area">Area</option></select>
+  <select id="fpmode" aria-label="Footprint mode"><option value="off">Footprint: off</option><option value="bidask" selected>Footprint: Bid × Ask</option><option value="delta">Footprint: Delta</option><option value="total">Footprint: Total volume</option></select>
+  <span class="sp"></span>
+  <button class="tb" id="t-avwap" title="Click a candle to anchor a VWAP">Anchor VWAP</button>
+  <button class="tb" id="t-frvp" title="Drag across candles for a fixed-range volume profile">Range profile</button>
+  <button class="tb" id="t-clear" title="Remove anchored VWAPs and range profiles">Clear</button>
+  <button class="tb" id="b-ind">Indicators</button>
+  <button class="tb" id="b-scan">Scanner</button>
+  <button class="tb" id="b-lay">Layouts</button>
+  <span class="chip" id="feedchip" title="">…</span>
+  <a href="app.html" class="tb ghostlink">Dashboard</a>
+</header>
+
+<div class="ml-main">
+  <div class="ml-chart" id="wrap"><canvas id="cv"></canvas><div class="fps" id="fps"></div></div>
+  <aside class="ml-side">
+    <div class="tabs2" id="stabs"><button data-t="dom" class="on">DOM</button><button data-t="tape">Big trades</button><button data-t="sig">Signals</button><button data-t="stats">Stats</button><button data-t="opts">View</button><button data-t="feed">Feed</button></div>
+    <div class="tabp on" id="tab-dom"></div>
+    <div class="tabp" id="tab-tape"></div>
+    <div class="tabp" id="tab-sig"></div>
+    <div class="tabp" id="tab-stats"></div>
+    <div class="tabp" id="tab-opts">
+      <label class="ck"><input type="checkbox" id="o-vol" checked> Volume pane</label>
+      <label class="ck"><input type="checkbox" id="o-delta" checked> Bar delta pane</label>
+      <label class="ck"><input type="checkbox" id="o-cvd" checked> CVD pane</label>
+      <label class="ck"><input type="checkbox" id="o-prof" checked> Session volume profile (POC / VAH / VAL / HVN / LVN)</label>
+      <label class="ck"><input type="checkbox" id="o-big" checked> Big trade bubbles</label>
+      <label class="ck"><input type="checkbox" id="o-div" checked> Delta divergence markers</label>
+      <label>Volume colours</label><select id="o-volmode"><option value="dir">By candle direction</option><option value="delta">By delta bias</option></select>
+      <label>Imbalance ratio (footprint)</label><input id="o-ratio" type="number" min="1.5" max="10" step="0.5" value="3">
+      <label>Big trade size (× typical)</label><select id="o-bigx"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+      <p class="note">Drag a divider between panes to resize. Scroll to zoom, drag to pan, double-click to jump to the latest bar. Zoom in on 1m/5m bars to see the footprint numbers.</p>
+    </div>
+    <div class="tabp" id="tab-feed">
+      <div id="feed-state" class="note"></div>
+      <label>Replay (simulated market)</label>
+      <div class="row2"><button class="tb" id="rp-play">Pause</button><select id="rp-speed"><option>1</option><option>5</option><option selected>10</option><option>30</option><option>60</option></select><button class="tb" id="rp-restart">Restart</button></div>
+      <label>Live feed (WebSocket URL)</label>
+      <input id="ws-url" placeholder="wss://your-relay.example/ticks">
+      <div class="row2"><button class="tb" id="ws-go">Connect</button><button class="tb" id="ws-off">Use simulated</button></div>
+      <p class="note">With no live feed, Market Lab runs a simulated market so every tool works any time. A live feed is a WebSocket that sends JSON ticks <code>{"sym","t","ltp","vol","bids","asks"}</code>. When it drops, the page falls back to the simulation and reconnects by itself.</p>
+    </div>
+  </aside>
+</div>
+
+<div class="drawer" id="d-ind"><div class="dh"><b>Indicators</b><button class="x" data-close>✕</button></div>
+  <div class="db">
+    <div class="note">Active</div><div id="ind-active" class="chips"></div>
+    <div class="row2"><input id="pre-name" placeholder="Preset name"><button class="tb" id="pre-save">Save preset</button></div>
+    <div id="pre-list" class="plist"></div>
+    <div id="ind-cat"></div>
+  </div>
+</div>
+<div class="drawer" id="d-scan"><div class="dh"><b>Scanner</b><button class="x" data-close>✕</button></div>
+  <div class="db">
+    <div id="scan-conds"></div>
+    <div class="row2"><input id="scr-name" placeholder="Filter set name"><button class="tb" id="scr-save">Save filters</button></div>
+    <div id="scr-list" class="plist"></div>
+    <div id="scan-info" class="note"></div>
+    <div class="scroll"><table id="scan-t"></table></div>
+  </div>
+</div>
+<div class="drawer" id="d-lay"><div class="dh"><b>Layouts</b><button class="x" data-close>✕</button></div>
+  <div class="db">
+    <div class="row2"><input id="lay-name" placeholder="Layout name"><button class="tb" id="lay-save">Save current</button></div>
+    <div id="lay-list" class="plist"></div>
+    <p class="note" id="store-note"></p>
+  </div>
+</div>
+<script type="module" src="js/ml/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+/* Market Lab: dark trading-terminal layout. Extends style.css (same variables). */
+.ml-body-root{height:100vh;display:flex;flex-direction:column;overflow:hidden;background:#0b1220}
+.ml-top{display:flex;align-items:center;gap:8px;padding:6px 12px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+.ml-top .logo{font-size:17px}.ml-title{color:var(--muted);font-size:13px;margin-right:4px}.sp{flex:1}
+.ml-top select{width:auto;padding:6px 8px;font-size:12px;border-radius:8px}
+.seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--muted);padding:6px 10px;cursor:pointer;font-size:12px;font-weight:600}
+.seg button.on{background:var(--brand);color:#04111f}
+.tb{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;white-space:nowrap}
+.tb:hover{border-color:var(--brand)}.tb.on{background:var(--brand);color:#04111f;border-color:var(--brand)}
+a.ghostlink{display:inline-block;color:var(--muted)}
+.chip{font-size:11px;font-weight:700;padding:4px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.chip.live{color:#04111f;background:var(--up);border-color:var(--up)}.chip.sim{color:#04111f;background:var(--brand2);border-color:var(--brand2);color:#fff}.chip.warn{color:#04111f;background:#f59e0b;border-color:#f59e0b}
+.ml-main{flex:1;display:flex;min-height:0}
+.ml-chart{position:relative;flex:1;min-width:0;min-height:0}
+.ml-chart canvas{display:block;touch-action:none}
+.fps{position:absolute;right:76px;top:4px;font:10px "JetBrains Mono",monospace;color:#64748b;pointer-events:none}
+.ml-side{width:330px;border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+.tabs2{display:flex;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabs2 button{flex:1;border:0;background:transparent;color:var(--muted);padding:8px 4px;cursor:pointer;font-size:12px;font-weight:600}
+.tabs2 button.on{color:var(--text);box-shadow:inset 0 -2px 0 var(--brand)}
+.tabp{display:none;padding:10px 12px;overflow:auto;flex:1;min-height:0;font-size:12px}.tabp.on{display:block}
+.ck{display:flex;gap:8px;align-items:center;margin:8px 0;font-size:12px;color:var(--text)}.ck input{width:auto}
+.row2{display:flex;gap:6px;margin:6px 0}.row2 input,.row2 select{flex:1;padding:6px 8px;font-size:12px}
+.note code{color:var(--brand)}
+table.dom{font:11px "JetBrains Mono",monospace;border-collapse:collapse;width:100%}
+table.dom td{padding:1px 5px;border:0;text-align:right;position:relative;white-space:nowrap}
+table.dom td.p{text-align:center;font-weight:700;color:var(--text)}
+table.dom tr.ask td.sz{color:#fca5a5}table.dom tr.bid td.sz{color:#86efac}
+table.dom .bar{position:absolute;top:1px;bottom:1px;opacity:.28;z-index:0}
+table.dom tr.ask .bar{left:0;background:var(--down)}table.dom tr.bid .bar{right:0;background:var(--up)}
+table.dom td>span{position:relative;z-index:1}
+table.dom tr.last td{background:#16233f;font-weight:700;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.ice{color:#f472b6;font-weight:700}.add{color:var(--up)}.can{color:var(--down)}
+.tile2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.tile2 div{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 8px}.tile2 small{display:block;color:var(--muted);font-size:10px}.tile2 b{font:600 13px "JetBrains Mono",monospace}
+.li{padding:6px 0;border-bottom:1px solid var(--line);line-height:1.4}.li:last-child{border:0}
+.tag{display:inline-block;font-size:10px;font-weight:700;border-radius:99px;padding:1px 7px;margin-right:6px;background:#1d2b4a;color:var(--brand)}.tag.b{background:#0f3d24;color:var(--up)}.tag.s{background:#4a1d24;color:var(--down)}
+.drawer{position:fixed;top:0;right:-420px;width:400px;max-width:100vw;height:100vh;background:var(--panel);border-left:1px solid var(--line);z-index:20;display:flex;flex-direction:column;transition:right .18s}
+.drawer.open{right:0;box-shadow:-12px 0 40px rgba(0,0,0,.45)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.x{border:0;background:transparent;color:var(--muted);font-size:16px;cursor:pointer}
+.db{padding:12px 14px;overflow:auto;flex:1}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.chips span{background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:3px 6px 3px 10px;font-size:12px;display:inline-flex;gap:6px;align-items:center}
+.chips span button{border:0;background:transparent;color:var(--muted);cursor:pointer}
+.grp{margin:10px 0 2px;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.6px;text-transform:uppercase}
+.irow{display:flex;align-items:center;gap:6px;padding:3px 0;font-size:12px}.irow span{flex:1}.irow input{width:92px;padding:4px 6px;font-size:12px}
+.plist{margin:6px 0 10px}.plist div{display:flex;gap:6px;align-items:center;padding:3px 0;font-size:12px}.plist div span{flex:1}
+.cond{display:flex;align-items:center;gap:6px;font-size:12px;padding:3px 0}.cond input[type=checkbox]{width:auto}.cond input[type=number]{width:70px;padding:4px 6px;font-size:12px}.cond span{flex:1}
+#scan-t{font-size:12px}#scan-t td,#scan-t th{padding:5px 6px}
+@media(max-width:900px){.ml-main{flex-direction:column}.ml-side{width:100%;height:36vh;border-left:0;border-top:1px solid var(--line)}.ml-top .ml-title{display:none}}

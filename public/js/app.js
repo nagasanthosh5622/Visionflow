@@ -25,7 +25,7 @@ onAuthStateChanged(auth, (u) => {
 });
 $("logout").onclick = async (e) => { e.preventDefault(); await signOut(auth); };
 
-document.querySelectorAll(".nav-b").forEach((b) => (b.onclick = () => show(b.dataset.p)));
+document.querySelectorAll(".nav-b[data-p]").forEach((b) => (b.onclick = () => show(b.dataset.p)));
 function show(p) {
   document.querySelectorAll(".nav-b").forEach((b) => b.classList.toggle("on", b.dataset.p === p));
   document.querySelectorAll(".panel").forEach((x) => x.classList.toggle("on", x.id === "p-" + p));

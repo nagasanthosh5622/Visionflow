@@ -96,6 +96,20 @@ The static pages and login work locally. The AI Analyst needs the deployed funct
 - Restrict the web API key to your domains in Google Cloud Console → APIs and Services → Credentials.
 - The Cloud Function rejects unauthenticated calls and validates its inputs.
 
+## Market Lab (`/market-lab`)
+
+A dark, multi-pane trading terminal: candlestick / hollow / Heikin-Ashi / OHLC / line / area charts; SMA, EMA, WMA, VWAP, anchored VWAP (click a candle), Bollinger, Keltner, Supertrend, standard and Fibonacci pivots; RSI (editable zones), MACD, Stochastic, CCI, ADX, ATR, OBV, CMF, RVOL, delivery %; volume with 20-bar MA and 2x/3x shocker flags; footprint (Bid x Ask, Delta, Total) with diagonal and stacked imbalances (ratio configurable, default 3:1), finished/unfinished auctions, absorption and exhaustion; bar delta, session-reset CVD and delta-divergence markers; session and fixed-range volume profile (POC, VAH/VAL at 70%, HVN, LVN); DOM ladder with size changes and iceberg cues; big-trade bubbles; and a multi-condition scanner.
+
+Plain ES modules under `public/js/ml/`, no build step. Pane dividers are draggable; scroll zooms, drag pans, double-click jumps to the latest bar.
+
+**Data: simulated by default.** With no live feed the page runs a seeded tick-replay market (order book, hidden icebergs, block prints) that emits the same tick shape a broker would. The status chip says `SIM` unless a live feed is connected. Daily history and delivery % are also simulated until a real end-of-day source (e.g. NSE bhavcopy) is wired in.
+
+**Live feed.** Enter a WebSocket URL in the Feed tab. It must send JSON ticks `{"sym","t","ltp","vol","bids":[[price,qty,orders],...],"asks":[...]}` (see the header of `public/js/ml/feed.js`). The client has a heartbeat watchdog, exponential back-off with jitter, and falls back to the simulation while the socket is down. A relay that turns Zerodha Kite or Angel One streams into this format is not included here; the Python adapters in the market-lab repo (`lab/kite.py`, `lab/angel.py`) parse those feeds and can feed one.
+
+**Persistence.** Layouts, indicator presets, saved scanner filters and anchored VWAP / range-profile drawings are stored at `users/{uid}/ml_{layouts,presets,screens,drawings}/{id}`. Deploy the new rules (`firebase deploy --only firestore:rules`) or saving silently falls back to this browser's localStorage (the Layouts drawer says which).
+
+**Checks.** `node --test tests/*.test.mjs` cross-checks the JS indicators and order-flow engine against the Python reference implementation and exercises feed reconnect/fallback. `node tests/e2e-market-lab.mjs <outdir>` drives the page in headless Chromium with Firebase stubbed (needs Playwright). Market Lab is educational market data only; it does not place orders or give recommendations.
+
 ## Roadmap
 1. **Live market data:** a Cloud Run service that connects to the Zerodha Kite Connect WebSocket (or a licensed NSE vendor) and stores ticks, candles and delta.
 2. **Real scanner:** nightly jobs over bhavcopy (delivery %) and fundamentals, with more filters.

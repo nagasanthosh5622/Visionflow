@@ -96,6 +96,10 @@ The static pages and login work locally. The AI Analyst needs the deployed funct
 - Restrict the web API key to your domains in Google Cloud Console → APIs and Services → Credentials.
 - The Cloud Function rejects unauthenticated calls and validates its inputs.
 
+## Landing page
+
+`public/index.html` is a no-build page made of small ES-module components in `public/js/landing/`: `Navbar`, `HeroSection`, `MainChart`, `MarketBentoGrid`, `AuthModal` (plus `data.js` for the mock market and `charts.js` for SVG helpers). Styling and the dark/light tokens are in `public/css/landing.css`. All prices and order-flow figures on it are **simulated** and labelled as such; swap `data.js` for a real API later. The auth modal uses the same Firebase Auth setup as `login.html` and shows readable messages for setup problems (Authentication not enabled, domain not authorised). `node tests/e2e-landing.mjs <outdir>` renders it at 1440 and 390 px in headless Chromium with Firebase stubbed.
+
 ## Market Lab (`/market-lab`)
 
 A dark, multi-pane trading terminal: candlestick / hollow / Heikin-Ashi / OHLC / line / area charts; SMA, EMA, WMA, VWAP, anchored VWAP (click a candle), Bollinger, Keltner, Supertrend, standard and Fibonacci pivots; RSI (editable zones), MACD, Stochastic, CCI, ADX, ATR, OBV, CMF, RVOL, delivery %; volume with 20-bar MA and 2x/3x shocker flags; footprint (Bid x Ask, Delta, Total) with diagonal and stacked imbalances (ratio configurable, default 3:1), finished/unfinished auctions, absorption and exhaustion; bar delta, session-reset CVD and delta-divergence markers; session and fixed-range volume profile (POC, VAH/VAL at 70%, HVN, LVN); DOM ladder with size changes and iceberg cues; big-trade bubbles; and a multi-condition scanner.

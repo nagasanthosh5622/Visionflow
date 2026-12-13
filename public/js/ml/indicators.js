@@ -146,6 +146,56 @@ export function heikinAshi(o, h, l, c) {
 // ---------------------------------------------------------------------------------------------- catalog
 // Every indicator the UI can add. pane: "overlay" draws on price, "sub" gets its own pane.
 // run(bars, params, ctx) -> { label: array }. ctx = { day: [...], anchors: [barIndex] }
+
+// ---- Added for the stock workspace: Parabolic SAR, Donchian, Ichimoku, MFI (ported from lab/indicators.py) ----
+export function donchian(h, l, n = 20) {
+  const hi = NaNs(h.length), lo = NaNs(h.length);
+  for (let i = n - 1; i < h.length; i++) { let a = -Infinity, b = Infinity; for (let j = i - n + 1; j <= i; j++) { a = Math.max(a, h[j]); b = Math.min(b, l[j]); } hi[i] = a; lo[i] = b; }
+  return { upper: hi, lower: lo, mid: hi.map((x, i) => (x + lo[i]) / 2) };
+}
+export function psar(h, l, af = 0.02, step = 0.02, mx = 0.2) {
+  const n = h.length, sar = NaNs(n), dir = new Array(n).fill(1); if (n < 2) return { sar, dir };
+  let bull = h[1] + l[1] >= h[0] + l[0], s = bull ? l[0] : h[0], ep = bull ? h[0] : l[0], acc = af; sar[0] = s; dir[0] = bull ? 1 : -1;
+  for (let i = 1; i < n; i++) {
+    s = s + acc * (ep - s);
+    if (bull) { s = Math.min(s, l[i - 1], i >= 2 ? l[i - 2] : l[i - 1]); if (l[i] < s) { bull = false; s = ep; ep = l[i]; acc = af; } else if (h[i] > ep) { ep = h[i]; acc = Math.min(acc + step, mx); } }
+    else { s = Math.max(s, h[i - 1], i >= 2 ? h[i - 2] : h[i - 1]); if (h[i] > s) { bull = true; s = ep; ep = h[i]; acc = af; } else if (l[i] < ep) { ep = l[i]; acc = Math.min(acc + step, mx); } }
+    sar[i] = s; dir[i] = bull ? 1 : -1;
+  }
+  return { sar, dir };
+}
+export function ichimoku(h, l, c, conv = 9, base = 26, spanB = 52, disp = 26) {
+  const mid = (n) => { const o = NaNs(h.length); for (let i = n - 1; i < h.length; i++) { let a = -Infinity, b = Infinity; for (let j = i - n + 1; j <= i; j++) { a = Math.max(a, h[j]); b = Math.min(b, l[j]); } o[i] = (a + b) / 2; } return o; };
+  const tenkan = mid(conv), kijun = mid(base), sa = tenkan.map((x, i) => (x + kijun[i]) / 2), sb = mid(spanB);
+  const shift = (x) => (x.length > disp ? [...NaNs(disp), ...x.slice(0, x.length - disp)] : NaNs(x.length));
+  const chikou = [...c.slice(disp), ...NaNs(Math.min(disp, c.length))];
+  return { tenkan, kijun, span_a: shift(sa), span_b: shift(sb), chikou };
+}
+export function mfi(h, l, c, v, n = 14) {
+  const len = h.length, tp = h.map((x, i) => (x + l[i] + c[i]) / 3), o = NaNs(len);
+  for (let i = n - 1; i < len; i++) { let pos = 0, neg = 0; for (let j = i - n + 1; j <= i; j++) { const d = j ? tp[j] - tp[j - 1] : 0, raw = tp[j] * v[j]; if (d > 0) pos += raw; else if (d < 0) neg += raw; } o[i] = neg === 0 ? (pos === 0 ? NaN : 100) : 100 - 100 / (1 + pos / neg); }
+  return o;
+}
+// ---- Estimates from OHLCV only (no tick data on the free feed). Always label these "estimated" in the UI. ----
+// Close-location-value split: a close near the high puts most of the bar's volume on the buy side.
+export function estDelta(bars) {
+  return bars.map((b) => { const r = b.h - b.l, clv = r > 0 ? (2 * b.c - b.h - b.l) / r : 0; return b.v * clv; });
+}
+export function estCvd(bars, day) {
+  const d = estDelta(bars); let run = 0; return d.map((x, i) => { if (i === 0 || (day && day[i] !== day[i - 1])) run = 0; run += x; return run; });
+}
+// Volume profile approximated by spreading each bar's volume evenly across the price rows it spans.
+export function ohlcProfile(bars, rows = 40) {
+  if (!bars.length) return { rows: [], poc: null, vah: null, val: null };
+  let lo = Infinity, hi = -Infinity; for (const b of bars) { lo = Math.min(lo, b.l); hi = Math.max(hi, b.h); }
+  const step = (hi - lo) / rows || 1, vol = new Array(rows).fill(0);
+  for (const b of bars) { const a = Math.min(rows - 1, Math.floor((b.l - lo) / step)), z = Math.min(rows - 1, Math.floor((b.h - lo) / step)), k = z - a + 1; for (let i = a; i <= z; i++) vol[i] += b.v / k; }
+  let poc = 0; vol.forEach((x, i) => { if (x > vol[poc]) poc = i; });
+  const total = vol.reduce((a, x) => a + x, 0); let lo2 = poc, hi2 = poc, acc = vol[poc];
+  while (acc < total * 0.7 && (lo2 > 0 || hi2 < rows - 1)) { const up = hi2 < rows - 1 ? vol[hi2 + 1] : -1, dn = lo2 > 0 ? vol[lo2 - 1] : -1; if (up >= dn) { hi2++; acc += vol[hi2]; } else { lo2--; acc += vol[lo2]; } }
+  return { rows: vol.map((v, i) => ({ p: lo + (i + 0.5) * step, v })), poc: lo + (poc + 0.5) * step, vah: lo + (hi2 + 1) * step, val: lo + lo2 * step, step };
+}
+
 const col = (b, k) => b.map((x) => x[k]);
 export const CATALOG = {
   sma: { label: "SMA", group: "Moving averages", pane: "overlay", params: [20], run: (b, [n]) => ({ sma: sma(col(b, "c"), n) }) },
@@ -155,6 +205,12 @@ export const CATALOG = {
   avwap: { label: "Anchored VWAP", group: "Moving averages", pane: "overlay", params: [], run: (b, p, x) => Object.fromEntries((x.anchors || []).map((a, i) => ["avwap" + (i + 1), anchoredVwap(col(b, "h"), col(b, "l"), col(b, "c"), col(b, "v"), a)])) },
   bb: { label: "Bollinger Bands", group: "Volatility & levels", pane: "overlay", params: [20, 2], run: (b, [n, k]) => bollinger(col(b, "c"), n, k) },
   keltner: { label: "Keltner Channels", group: "Volatility & levels", pane: "overlay", params: [20, 1.5, 10], run: (b, [n, k, a]) => keltner(col(b, "h"), col(b, "l"), col(b, "c"), n, k, a) },
+  psar: { label: "Parabolic SAR", group: "Volatility & levels", pane: "overlay", dots: true, params: [0.02, 0.02, 0.2], run: (b, [a, st, m]) => ({ psar: psar(col(b, "h"), col(b, "l"), a, st, m).sar }) },
+  donchian: { label: "Donchian Channels", group: "Volatility & levels", pane: "overlay", params: [20], run: (b, [n]) => donchian(col(b, "h"), col(b, "l"), n) },
+  ichimoku: { label: "Ichimoku Cloud", group: "Volatility & levels", pane: "overlay", params: [9, 26, 52], run: (b, [c, k, s]) => { const r = ichimoku(col(b, "h"), col(b, "l"), col(b, "c"), c, k, s, k); return { tenkan: r.tenkan, kijun: r.kijun, span_a: r.span_a, span_b: r.span_b }; } },
+  mfi: { label: "MFI", group: "Momentum", pane: "sub", params: [14], levels: () => [20, 80], run: (b, [n]) => ({ mfi: mfi(col(b, "h"), col(b, "l"), col(b, "c"), col(b, "v"), n) }) },
+  estcvd: { label: "CVD (estimated)", group: "Volume", pane: "sub", params: [], run: (b, p, x) => ({ cvd: estCvd(b, x.day) }) },
+  estdelta: { label: "Bar delta (estimated)", group: "Volume", pane: "sub", params: [], hist: ["delta"], run: (b) => ({ delta: estDelta(b) }) },
   supertrend: { label: "Supertrend", group: "Volatility & levels", pane: "overlay", params: [10, 3], run: (b, [n, m]) => ({ supertrend: supertrend(col(b, "h"), col(b, "l"), col(b, "c"), n, m).line }) },
   pivots: { label: "Pivot points (standard)", group: "Volatility & levels", pane: "overlay", params: [], run: (b, p, x) => pivotSeries(col(b, "h"), col(b, "l"), col(b, "c"), x.day, "standard") },
   fibpivots: { label: "Pivot points (Fibonacci)", group: "Volatility & levels", pane: "overlay", params: [], run: (b, p, x) => pivotSeries(col(b, "h"), col(b, "l"), col(b, "c"), x.day, "fibonacci") },

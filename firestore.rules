@@ -9,6 +9,17 @@ service cloud.firestore {
       allow update: if false;
     }
 
+    // OrderLens watchlist: users/{uid}/watchlist/{SYMBOL}
+    match /users/{uid}/watchlist/{symbol} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['symbol','exchange','name','addedAt'])
+        && request.resource.data.symbol is string && request.resource.data.symbol.size() <= 30
+        && request.resource.data.exchange in ['NSE','BSE']
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.addedAt is number;
+    }
+
     // Market Lab: per-user layouts, indicator presets, saved screener filters and drawings.
     match /users/{uid}/{coll}/{id} {
       allow read, delete: if request.auth != null && request.auth.uid == uid && coll.matches('ml_(layouts|presets|screens|drawings)');

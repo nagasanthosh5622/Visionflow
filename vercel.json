@@ -1,7 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": null,
-  "installCommand": null,
   "outputDirectory": "public",
-  "cleanUrls": true
+  "cleanUrls": true,
+  "rewrites": [{ "source": "/stock/:symbol", "destination": "/stock.html" }],
+  "functions": { "api/**/*.js": { "maxDuration": 20 } }
 }

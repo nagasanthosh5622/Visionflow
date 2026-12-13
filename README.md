@@ -121,6 +121,15 @@ Then paste `ws://127.0.0.1:8765` into Market Lab > Feed > Connect. The relay bin
 
 **Checks.** `node --test tests/*.test.mjs` cross-checks the JS indicators and order-flow engine against the Python reference implementation and exercises feed reconnect/fallback. `node tests/e2e-market-lab.mjs <outdir>` drives the page in headless Chromium with Firebase stubbed (needs Playwright). Market Lab is educational market data only; it does not place orders or give recommendations.
 
+## App shell and stock workspace (`/app`, `/stock/SYMBOL`)
+
+- `/app` is the redesigned dashboard (dark default, light toggle, bottom nav on mobile, sidebar on desktop, global search, index ticker). The previous dashboard is kept at `/classic`.
+- `/stock/TATAPOWER` has Summary, Market, Charts, Fundamentals and Order Flow tabs. Charts use lightweight-charts v5 (`chart.addSeries(CandlestickSeries, ...)`, panes) loaded from jsDelivr.
+- `Follow` writes `users/{uid}/watchlist/{SYMBOL}` (rule added to `firestore.rules`; deploy with `firebase deploy --only firestore:rules`).
+- Serverless routes (Vercel, `api/`): `GET /api/overview`, `GET /api/stock/:symbol/summary`, `GET /api/stock/:symbol/candles?interval=5m&range=5d`, backed by `yahoo-finance2`. Optional env var `FIREBASE_SERVICE_ACCOUNT_JSON` (set in Vercel, never commit) enables the Firestore cache (`mktcache`); without it a per-instance memory cache is used.
+- Labelled as simulated or estimated: Level-2 market depth, peer/sector ratios, FII/DII split, ROCE, circuit limits, and bar-level delta/CVD/volume profile (derived from candles). Real order flow lives in Market Lab.
+- Not verified in the build sandbox (no network): real Yahoo responses, real lightweight-charts rendering, live Firebase sessions, and the deployed Vercel behaviour. Tests cover the API with a fake Yahoo, indicators against Python, and the UI with stubbed Firebase and a recording chart stub (`tests/e2e-app.mjs`).
+
 ## Roadmap
 1. **Live market data:** a Cloud Run service that connects to the Zerodha Kite Connect WebSocket (or a licensed NSE vendor) and stores ticks, candles and delta.
 2. **Real scanner:** nightly jobs over bhavcopy (delivery %) and fundamentals, with more filters.

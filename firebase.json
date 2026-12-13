@@ -1,5 +1,26 @@
 {
-  "hosting": { "public": "public", "ignore": ["firebase.json", "**/.*"], "cleanUrls": true },
-  "functions": [{ "source": "functions", "codebase": "default" }],
-  "firestore": { "rules": "firestore.rules", "indexes": "firestore.indexes.json" }
+  "hosting": {
+    "public": "public",
+    "ignore": [
+      "firebase.json",
+      "**/.*"
+    ],
+    "cleanUrls": true,
+    "rewrites": [
+      {
+        "source": "/stock/**",
+        "destination": "/stock.html"
+      }
+    ]
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default"
+    }
+  ],
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  }
 }

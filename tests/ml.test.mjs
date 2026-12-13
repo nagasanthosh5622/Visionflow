@@ -100,3 +100,16 @@ test("DOM tracker: additions, cancellations and an iceberg cue", () => {
   assert.equal(d.asks.get(100.05).iceberg, true);
   d.update([[100, 400, 3]], []); assert.equal(d.asks.size, 0);
 });
+
+test("psar, donchian, ichimoku, mfi match the Python library", () => {
+  const p = I.psar(h, l); same("psar", p.sar, E.psar); same("psar.dir", p.dir, E.psar_dir);
+  const d = I.donchian(h, l, 20); for (const k of ["upper", "lower", "mid"]) same("donchian." + k, d[k], E.donchian[k]);
+  const k = I.ichimoku(h, l, c); for (const n of ["tenkan", "kijun", "span_a", "span_b", "chikou"]) same("ichimoku." + n, k[n], E.ichimoku[n]);
+  same("mfi", I.mfi(h, l, c, v, 14), E.mfi14);
+});
+test("estimated delta and OHLC profile behave", () => {
+  const up = { h: 10, l: 0, c: 10, v: 100 }, dn = { h: 10, l: 0, c: 0, v: 100 }, flat = { h: 5, l: 5, c: 5, v: 50 };
+  assert.deepEqual(I.estDelta([up, dn, flat]), [100, -100, 0]);
+  const pr = I.ohlcProfile([{ h: 11, l: 9, v: 100 }, { h: 10.5, l: 9.5, v: 300 }, { h: 20, l: 18, v: 10 }], 20);
+  assert.ok(pr.poc > 9 && pr.poc < 10.6 && pr.val <= pr.poc && pr.vah >= pr.poc);
+});

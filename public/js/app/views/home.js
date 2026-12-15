@@ -1,7 +1,7 @@
 import { api } from "../api.js";
 import { sparkline } from "../../landing/charts.js";
 import { esc, num, pct, signed, cls, badge, skel, srcTag, ic } from "../ui.js";
-const TOOLS = [["scan", "Scanner", "#/tool/scan"], ["flow", "Order Flow", "/stock/NIFTY?tab=orderflow"], ["chart", "Chart 360", "/stock/NIFTY?tab=charts"], ["clock", "Intraday Screeners", "market-lab"], ["lab", "Market Lab", "market-lab"], ["ai", "AI Analyst", "#/tool/ai"], ["shield", "Risk Planner", "#/tool/risk"], ["save", "Saved Plans", "#/orders"]];
+const TOOLS = [["scan", "Scanner", "#/tool/scan"], ["flow", "Order Flow", "/stock/NIFTY?tab=orderflow"], ["chart", "Chart 360", "/stock/NIFTY?tab=charts"], ["clock", "Intraday Screeners", "/lab?tab=smart"], ["lab", "Market Lab", "market-lab"], ["ai", "AI Analyst", "#/tool/ai"], ["shield", "Risk Planner", "#/tool/risk"], ["save", "Saved Plans", "#/orders"]];
 const TRENDS = { gain: ["Top Gainers", (s) => s.slice().sort((a, b) => b.pct - a.pct)], lose: ["Top Losers", (s) => s.slice().sort((a, b) => a.pct - b.pct)], act: ["Most Active", (s) => s.slice().sort((a, b) => b.px * b.volume - a.px * a.volume)], shock: ["Volume Shockers", (s) => s.slice().sort((a, b) => b.rvol - a.rvol)] };
 const FNO = [["NIFTY-FUT", "NIFTY Futures"], ["BANKNIFTY-FUT", "BANK NIFTY Futures"], ["RELIANCE-FUT", "Reliance Futures"], ["HDFCBANK-FUT", "HDFC Bank Futures"]];
 export const stockRow = (s, extra = "") => `<div class="row" data-go="${esc(s.sym)}">${badge(s.sym)}<div class="nm"><b>${esc(s.sym)}</b><small><span class="tag">NSE</span>${extra || esc(s.name || "")}</small></div><div class="sp" data-sp="${esc(s.sym)}"></div><div class="px"><b class="num">${num(s.px)}</b><span class="num ${cls(s.pct)}">${pct(s.pct)}</span></div></div>`;

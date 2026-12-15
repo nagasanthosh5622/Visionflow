@@ -130,6 +130,20 @@ Then paste `ws://127.0.0.1:8765` into Market Lab > Feed > Connect. The relay bin
 - Labelled as simulated or estimated: Level-2 market depth, peer/sector ratios, FII/DII split, ROCE, circuit limits, and bar-level delta/CVD/volume profile (derived from candles). Real order flow lives in Market Lab.
 - Not verified in the build sandbox (no network): real Yahoo responses, real lightweight-charts rendering, live Firebase sessions, and the deployed Vercel behaviour. Tests cover the API with a fake Yahoo, indicators against Python, and the UI with stubbed Firebase and a recording chart stub (`tests/e2e-app.mjs`).
 
+## Lab (`/lab`): features ported from market-lab
+
+Open from Market Lab ("Lab →"), the Home quick tools (Intraday Screeners) or Account. Five tabs:
+
+- **Smart Money:** break of structure / change of character, order blocks, fair value gaps, liquidity (previous day high/low, opening range, sweeps), VWAP, support/resistance zones, plus strongest and weakest stocks by sector. Port of `sm/smc.py` and `sm/structure.py`.
+- **Sector Map:** equal-weighted sector return vs Nifty for today, this week and this month, computed from daily closes.
+- **Swing Lab:** the 23 swing strategies with 7 exit rules and delivery costs, backtested in the browser on up to 5 years of daily bars, plus a radar of setups on the latest bar. Port of `lab/swing.py`.
+- **Replay:** steps through a recent session candle by candle, recomputing the smart-money read from only the candles up to that time.
+- **Research:** a rules-based scorecard, strengths/weaknesses and quarterly results from the stock summary API. The macro-driver analysis from market-lab's research module is not ported.
+
+`tests/lab.test.mjs` checks the JS against Python fixtures generated from your market-lab code (`tests/fixture-smc.json`, `tests/fixture-swing.json`): structure events, order blocks, FVGs, liquidity, all 23 strategy signal counts and every backtest trade match.
+
+Limits: real data is Yahoo delayed daily/5-minute candles (5-minute history is about 59 days, replay uses the last 5 sessions). Your market-lab uses NSE filings, minute data and your own broker feed; those are not replicated until the live API is connected. Swing Lab on 12 stocks is a small sample compared with a full-universe run. Anything shown as Simulated is demo data.
+
 ## Roadmap
 1. **Live market data:** a Cloud Run service that connects to the Zerodha Kite Connect WebSocket (or a licensed NSE vendor) and stores ticks, candles and delta.
 2. **Real scanner:** nightly jobs over bhavcopy (delivery %) and fundamentals, with more filters.

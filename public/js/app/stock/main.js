@@ -31,7 +31,7 @@ function paintHead() {
   if (tab !== 4) { $("#cta").textContent = "Order Flow View"; } else $("#cta").textContent = "Add to Trade Plan";
   if (isIdx) $("#cta").title = "Indices are not tradable instruments";
 }
-function paintQuote() { const q = D.quote; $("#nm").textContent = `${q.name || bySym[sym]?.name || sym} · ${exch}`; $("#px").textContent = "₹" + num(q.px); $("#ch").textContent = `${signed(q.chg)} (${pct(q.pct)})`; $("#ch").className = "num " + cls(q.pct); document.title = `${sym} ${num(q.px)} · OrderLens`; }
+function paintQuote() { const q = D.quote; $("#nm").textContent = `${q.name || bySym(sym)?.name || sym} · ${exch}`; $("#px").textContent = "₹" + num(q.px); $("#ch").textContent = `${signed(q.chg)} (${pct(q.pct)})`; $("#ch").className = "num " + cls(q.pct); document.title = `${sym} ${num(q.px)} · OrderLens`; }
 async function render() {
   if (cleanup) { try { cleanup(); } catch {} cleanup = null; } const b = $("#body"); b.innerHTML = skel(4, 120); paintHead(); setUrl();
   if (!D) return; b.innerHTML = ""; const el = document.createElement("div"); b.append(el);

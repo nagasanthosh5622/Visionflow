@@ -47,4 +47,19 @@ for (const [vp, th, tag] of [[{ width: 390, height: 844 }, "dark", "m"], [{ widt
   }
   await pg.close();
 }
+
+// ---- Lab hub ----
+for (const [vp, th, tag] of [[{ width: 390, height: 844 }, "dark", "m"], [{ width: 1440, height: 900 }, "light", "d"]]) {
+  const pg = await mkpage(vp, th); await pg.goto(base + "/lab?sym=TATAPOWER"); await pg.waitForSelector(".sx-tabs", { timeout: 8000 });
+  for (const t of ["smart", "sector", "swing", "replay", "research"]) {
+    await pg.click(`.sx-tabs [data-t="${t}"]`);
+    if (t === "swing") { await pg.click("#go"); await pg.waitForSelector("#out table", { timeout: 20000 }); }
+    else await pg.waitForTimeout(t === "sector" ? 2500 : 1200);
+    res[`${tag}_lab_${t}`] = (await pg.textContent("#v")).trim().length; res[`${tag}_lab_${t}_hscroll`] = await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+    if (tag === "m" || t === "swing") await pg.screenshot({ path: `${out}/lab-${tag}-${t}-${th}.png`, fullPage: false });
+  }
+  if (tag === "d") { await pg.click('.sx-tabs [data-t="smart"]'); await pg.waitForTimeout(800); res.lab_markers = await pg.evaluate(() => __lwc.markers || 0); res.lab_series = await pg.evaluate(() => [...new Set(__lwc.series.map((s) => s.type))]);
+    await pg.click('.sx-tabs [data-t="replay"]'); await pg.waitForTimeout(800); await pg.click("#pl"); await pg.waitForTimeout(1200); res.replay_time = await pg.textContent("#tm"); }
+  await pg.close();
+}
 res.errs = errs; console.log(JSON.stringify(res, null, 1)); await b.close(); srv.close();

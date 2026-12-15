@@ -1,0 +1,3 @@
+// Run async jobs with limited concurrency; results keyed by item. Reports progress.
+export async function pool(items, n, fn, onProgress) { const out = {}; let i = 0, done = 0; await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (i < items.length) { const k = items[i++]; try { out[k] = await fn(k); } catch { out[k] = null; } onProgress?.(++done, items.length); } })); return out; }
+export const cached = async (key, ttl, load) => { try { const c = JSON.parse(sessionStorage.getItem(key)); if (c && Date.now() - c.at < ttl) return c.v; } catch {} const v = await load(); try { sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), v })); } catch {} return v; };

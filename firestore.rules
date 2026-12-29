@@ -20,6 +20,12 @@ service cloud.firestore {
         && request.resource.data.addedAt is number;
     }
 
+    // Paper-trading engine data is written only by the server (Admin SDK bypasses rules). The owner may read it.
+    match /users/{uid}/{coll}/{id} {
+      allow read: if request.auth != null && request.auth.uid == uid && coll.matches('engine_(signals|journal|account|status|control)');
+      allow write: if false;
+    }
+
     // Market Lab: per-user layouts, indicator presets, saved screener filters and drawings.
     match /users/{uid}/{coll}/{id} {
       allow read, delete: if request.auth != null && request.auth.uid == uid && coll.matches('ml_(layouts|presets|screens|drawings)');

@@ -1,0 +1,13 @@
+// Performance statistics from closed trades (each with net P&L in rupees and R) and an equity curve [{t, equity}].
+export function wilson(w, n, z = 1.96) { if (!n) return [0, 0]; const p = w / n, d = 1 + (z * z) / n, c = p + (z * z) / (2 * n), m = z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n)); return [(c - m) / d, (c + m) / d]; }
+export function maxDrawdown(curve) { let peak = -Infinity, dd = 0, ddPct = 0; for (const { equity } of curve) { peak = Math.max(peak, equity); const d = peak - equity; if (d > dd) dd = d; if (peak > 0 && d / peak > ddPct) ddPct = d / peak; } return { maxDrawdown: dd, maxDrawdownPct: ddPct * 100 }; }
+export function summarize(trades, curve = [], startEquity = 0) {
+  const n = trades.length, wins = trades.filter((t) => t.net > 0), losses = trades.filter((t) => t.net <= 0), sum = (a, f) => a.reduce((s, x) => s + f(x), 0), gw = sum(wins, (t) => t.net), gl = -sum(losses, (t) => t.net);
+  let streak = 0, worstStreak = 0; for (const t of trades) { streak = t.net > 0 ? 0 : streak + 1; worstStreak = Math.max(worstStreak, streak); }
+  const [lo, hi] = wilson(wins.length, n), net = sum(trades, (t) => t.net), out = { trades: n, wins: wins.length, losses: losses.length, winRate: n ? (wins.length / n) * 100 : null, winRateCI: n ? [lo * 100, hi * 100] : null,
+    profitFactor: gl > 0 ? gw / gl : null, profitFactorInfinite: gl === 0 && gw > 0, avgR: n ? sum(trades, (t) => t.R) / n : null, avgWinR: wins.length ? sum(wins, (t) => t.R) / wins.length : null, avgLossR: losses.length ? sum(losses, (t) => t.R) / losses.length : null,
+    bestR: n ? Math.max(...trades.map((t) => t.R)) : null, worstR: n ? Math.min(...trades.map((t) => t.R)) : null, netPnl: net, fees: sum(trades, (t) => t.fees), expectancyInr: n ? net / n : null, longestLosingStreak: worstStreak, returnPct: startEquity ? (net / startEquity) * 100 : null, ...maxDrawdown(curve) };
+  out.warnings = []; if (n < 30) out.warnings.push(`Only ${n} trades: too few to draw conclusions (aim for 100+).`); if (n >= 1 && n < 30 && (out.profitFactor ?? 0) > 3) out.warnings.push("A high profit factor on so few trades is usually luck.");
+  if (n >= 5 && lo * 100 < 50 && hi * 100 > 50) out.warnings.push("The 95% range for the win rate includes 50%: results are not statistically distinguishable from a coin flip."); return out;
+}
+export const bucket = (trades, keyFn) => { const m = {}; for (const t of trades) (m[keyFn(t)] ||= []).push(t); return Object.fromEntries(Object.entries(m).map(([k, v]) => [k, { trades: v.length, avgR: v.reduce((s, x) => s + x.R, 0) / v.length, winRate: (v.filter((x) => x.net > 0).length / v.length) * 100 }])); };

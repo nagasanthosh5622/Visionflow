@@ -6,3 +6,4 @@ node_modules/
 firebase-debug.log
 .DS_Store
 __pycache__/
+!.env.example

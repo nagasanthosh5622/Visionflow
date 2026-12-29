@@ -144,6 +144,21 @@ Open from Market Lab ("Lab →"), the Home quick tools (Intraday Screeners) or A
 
 Limits: real data is Yahoo delayed daily/5-minute candles (5-minute history is about 59 days, replay uses the last 5 sessions). Your market-lab uses NSE filings, minute data and your own broker feed; those are not replicated until the live API is connected. Swing Lab on 12 stocks is a small sample compared with a full-universe run. Anything shown as Simulated is demo data.
 
+## Signal and Risk Engine (`/engine`)
+
+Rule-based signals with risk controls. **Paper trading only**: there is no broker code, and a test enforces it. Educational, not advice.
+
+- **Signals**: EMA 10/30 flips on closed 4H candles (no repainting), close in the candle's strong half and beyond EMA30 by 0.35 ATR, blocked on gaps over 2.25 ATR. Stop 1.4 ATR, target 2R, size from 1% risk, floored to lots.
+- **Filters**: daily trend, volatility label, 0-100 score with reasons, manual news blackouts.
+- **Safety**: daily loss limit, max open positions, kill switch, HMAC-signed webhooks, idempotent signal IDs, retries, fail-closed risk guard.
+- **Proof**: backtest with fees and slippage, in/out-of-sample split, walk-forward; journal and dashboard; optional AI explanation (`explainSignal`) that never decides or trades.
+
+Layout: `engine/` (pure JS core), `api/engine/` (webhook, health, kill, backtest, status), `worker/` (Docker loop), `public/engine.html`.
+
+Setup: copy `.env.example` to `.env`; set `ENGINE_HMAC_SECRET` (16+ chars), `ENGINE_OWNER_UID`, `FIREBASE_SERVICE_ACCOUNT_JSON` in Vercel and the worker. Deploy rules (`firebase deploy --only firestore:rules`) and the function (`GEMINI_API_KEY` secret). Run the worker: `docker compose up -d`. Never commit secrets.
+
+Limitations: confirm lot sizes in `engine/config/markets.js`; blackout dates are manual; TradingView cannot HMAC-sign webhooks; Yahoo 1H history is about 2 years so backtests have few trades; score weights are heuristics; Docker, CI, Firestore and Gemini paths were not run in the build sandbox.
+
 ## Roadmap
 1. **Live market data:** a Cloud Run service that connects to the Zerodha Kite Connect WebSocket (or a licensed NSE vendor) and stores ticks, candles and delta.
 2. **Real scanner:** nightly jobs over bhavcopy (delivery %) and fundamentals, with more filters.

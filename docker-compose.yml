@@ -1,0 +1,7 @@
+# Paper-trading worker. Put secrets in a local .env (git-ignored); see .env.example.
+services:
+  engine-worker:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    ports: ["8080:8080"]
